@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌱 Сад генов</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0d1712;--card:#18291f;--card2:#21382a;--line:#2e4a39;--txt:#e7f3ea;--dim:#8fa89a;--gold:#ffd35c;--green:#5fe08a;--red:#ff7a7a}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(900px 520px at 50% -10%,#1c3829,#0d1712 65%);background-attachment:fixed;color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+#app{max-width:1040px;margin:0 auto;padding:10px 12px 70px}
+h2{font-size:17px;margin:18px 0 8px}
+h2:first-child{margin-top:4px}
+button{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;transition:.12s}
+button:hover{filter:brightness(1.15)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35;cursor:not-allowed;filter:none}
+.btn-p{background:linear-gradient(180deg,#45c47a,#2b8f55);border-color:#2b8f55;color:#03150a;font-weight:700}
+.btn-g{background:linear-gradient(180deg,#ffd35c,#e0a72c);border-color:#e0a72c;color:#241a00;font-weight:700}
+.btn-d{background:#3a2530;border-color:#5a3a48;color:#ffb0b0}
+.btn-s{padding:5px 9px;font-size:13px;border-radius:9px}
+.btn-x{background:#3a2530;border-color:#5a3a48;color:#ffb0b0}
+
+#top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(180deg,#1b3125,#16261d);border:1px solid var(--line);border-radius:16px;padding:9px 14px}
+.logo{font-weight:800;font-size:17px;margin-right:auto}
+.stat{background:#0f1e16;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:14px;white-space:nowrap;margin-bottom:4px}
+#tabs{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+#tabs button{flex:1 1 90px;padding:10px 8px;font-size:14px;font-weight:600}
+#tabs button.on{background:linear-gradient(180deg,#3fbf72,#2a8f52);border-color:#2a8f52;color:#04150b}
+.tab{display:none}
+.tab.on{display:block}
+.hint{color:var(--dim);font-size:13px;font-weight:400}
+.muted,.dim{color:var(--dim);font-size:13px}
+
+.ghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px;font-size:14px}
+.plots{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.bed,.plot{position:relative;background:linear-gradient(180deg,var(--card),#142319);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:172px;display:flex;flex-direction:column;gap:6px;border-color:var(--rc,var(--line))}
+.bed.empty,.plot.empty{align-items:center;justify-content:center;text-align:center;border-style:dashed;border-color:var(--line)}
+.bed.locked,.plot.locked{opacity:.35;align-items:center;justify-content:center;font-size:22px;border-color:var(--line)}
+.bedTop,.phead{display:flex;align-items:center;gap:6px}
+.emoji{font-size:34px;line-height:1}
+.emoji.sm{font-size:24px}
+.rar{font-size:12px;font-weight:700;color:var(--rc,#9fb0bb);margin-left:auto}
+.bname,.pname,.nm{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:7px;background:#0e1c14;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fbf72,#8ef0a8)}
+.bedBtns,.pbtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+
+.card,.row{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,var(--card),#142319);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.card.rc,.row.rc{border-color:var(--rc)}
+.grow{flex:1;min-width:0}
+.list{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{padding:4px 8px;font-size:12px;border-radius:8px;border-color:var(--rc,var(--line));color:var(--txt)}
+
+#modal{position:fixed;inset:0;background:rgba(3,10,6,.72);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+#modal.hidden{display:none}
+#modalBox{background:linear-gradient(180deg,#1c3024,#142319);border:1px solid var(--line);border-radius:18px;padding:16px;width:min(540px,100%);max-height:86vh;overflow:auto}
+#modalBox h2,#modalBox h3{margin:0 0 10px;font-size:17px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);background:#1f3a2b;border:1px solid var(--line);border-radius:12px;padding:10px 16px;opacity:0;pointer-events:none;transition:.25s;z-index:60;font-size:14px}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){.plots{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.logo{font-size:15px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="logo">🌱 Сад генов</div>
+    <div class="stat" id="coins">🪙 0</div>
+    <div class="stat" id="plotsCount">🌿 0/12</div>
+    <div class="stat" id="discCount">📖 0</div>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="garden" class="on">🌱 Сад</button>
+    <button data-tab="shop">🛒 Магазин</button>
+    <button data-tab="genes">🧬 Гены</button>
+    <button data-tab="menu">☰ Меню</button>
+  </nav>
+
+  <main>
+    <section id="tab-garden" class="tab on">
+      <div id="gardenHead" class="ghead"></div>
+      <div id="plots" class="plots"></div>
+    </section>
+
+    <section id="tab-shop" class="tab">
+      <h2>🌰 Семена</h2>
+      <div id="shopSeeds"></div>
+      <h2>🧬 Гены <span class="hint">случайный ген выбранной редкости</span></h2>
+      <div id="shopGenes"></div>
+    </section>
+
+    <section id="tab-genes" class="tab">
+      <div id="genesBox"></div>
+    </section>
+
+    <section id="tab-menu" class="tab">
+      <div id="menuBox"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="hidden"><div id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ Сад генов — логика ============ */
+const $ = s => document.querySelector(s);
+const MAX_PLOTS = 12;
+const SAVE_KEY = 'garden_genes_v1';
+
+const RAR = [
+  {n:'Обычный',c:'#9fb0bb'},{n:'Необычный',c:'#5fd36b'},{n:'Редкий',c:'#4fa8ff'},
+  {n:'Эпический',c:'#b06bff'},{n:'Легендарный',c:'#ffb546'},{n:'Мифический',c:'#ff5f6d'},
+  {n:'Божественный',c:'#ffe66d'},{n:'Космический',c:'#7df9ff'},{n:'Вечный',c:'#ff8ad8'},
+  {n:'Абсолютный',c:'#ffffff'}
+];
+const GRAR = [
+  {n:'Обычная',c:'#9fb0bb'},{n:'Необычная',c:'#5fd36b'},{n:'Редкая',c:'#4fa8ff'},
+  {n:'Эпическая',c:'#b06bff'},{n:'Легендарная',c:'#ffb546'}
+];
+const EMOJI = ['🌱','🌿','☘️','🌵','🌾','🍀','🌴','🎋','🌳','🌲','🌻','🌼','🌸','🌺','🍄','🪴'];
+const ADJ = ['Тихий','Лунный','Солнечный','Дикий','Кристальный','Туманный','Звёздный','Мшистый','Золотой','Серебряный','Багровый','Изумрудный','Ледяной','Огненный','Древний','Теневой','Радужный','Колючий','Сладкий','Грозовой'];
+const NOUN = ['росток','лист','цветок','плод','побег','куст','мох','папоротник','кактус','гриб','лотос','терновник','ирис','плющ','бутон','вьюнок','тростник','шиповник','вереск','лаванда','мята','чабрец'];
+const TIME   = [0,15,30,55,95,150,230,340,500,700,1000];
+const INCOME = [0,10,26,70,180,450,1100,2700,6500,16000,40000];
+const SEEDS = [
+  {id:1,n:'Обычные семена',rar:1,cost:15},
+  {id:2,n:'Необычные семена',rar:2,cost:55},
+  {id:3,n:'Редкие семена',rar:3,cost:210}
+];
+const GENE_PRICE = [40,110,300,800,2200];
+const GENE_POOL = [
+  {n:'Всхожесть',i:'🌱',r:0,p:'−12% ко времени роста',grow:-0.12},
+  {n:'Урожай',i:'🌾',r:0,p:'+15% к доходу',inc:0.15},
+  {n:'Сочность',i:'💧',r:0,p:'+15% к цене',val:0.15},
+  {n:'Быстрый рост',i:'⚡',r:1,p:'−20% ко времени роста',grow:-0.2},
+  {n:'Щедрость',i:'🍯',r:1,p:'+25% к доходу',inc:0.25},
+  {n:'Аромат',i:'🌺',r:1,p:'+25% к цене',val:0.25},
+  {n:'Симбиоз',i:'🤝',r:1,p:'−10% времени, +10% дохода',grow:-0.1,inc:0.1},
+  {n:'Фотосинтез',i:'☀️',r:2,p:'−30% ко времени роста',grow:-0.3},
+  {n:'Плодовитость',i:'🍇',r:2,p:'+40% к доходу',inc:0.4},
+  {n:'Кристаллизация',i:'💎',r:2,p:'+40% к цене',val:0.4},
+  {n:'Ускорение',i:'🌀',r:2,p:'−20% времени, +20% дохода',grow:-0.2,inc:0.2},
+  {n:'Термояд',i:'🔥',r:3,p:'−45% ко времени роста',grow:-0.45},
+  {n:'Изобилие',i:'🏺',r:3,p:'+70% к доходу',inc:0.7},
+  {n:'Золотая пыльца',i:'✨',r:3,p:'+70% к цене',val:0.7},
+  {n:'Мутация',i:'🧪',r:3,p:'+30% к доходу, +30% к цене',inc:0.3,val:0.3},
+  {n:'Хроноплазма',i:'⏳',r:4,p:'−60% ко времени роста',grow:-0.6},
+  {n:'Рог изобилия',i:'🎁',r:4,p:'+120% к доходу',inc:1.2},
+  {n:'Философский камень',i:'🔮',r:4,p:'+120% к цене',val:1.2},
+  {n:'Абсолют',i:'🌟',r:4,p:'−30% времени, +50% дохода, +50% к цене',grow:-0.3,inc:0.5,val:0.5}
+];
+
+let S = null;
+
+/* ---------- утилиты ---------- */
+function fmt(n){
+  n = Math.round(n);
+  if(n >= 1e9) return (n/1e9).toFixed(2)+'B';
+  if(n >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if(n >= 1e4) return (n/1e3).toFixed(1)+'k';
+  return String(n);
+}
+function fmtTime(s){
+  s = Math.round(s);
+  if(s < 60) return s+' с';
+  if(s < 3600) return Math.floor(s/60)+' мин '+(s%60)+' с';
+  return Math.floor(s/3600)+' ч '+Math.floor(s%3600/60)+' мин';
+}
+function uid(){ return S.nextId++; }
+function rnd(n){ return Math.floor(Math.random()*n); }
+function geneSell(r){ return [15,40,100,260,700][r]; }
+function plotCost(n){ return Math.round(80 * Math.pow(1.8, n - 3)); }
+function makeGene(tier){
+  const pool = GENE_POOL.map((g,i)=>i).filter(i=>GENE_POOL[i].r === tier);
+  return {u:uid(), k:pool[rnd(pool.length)], r:tier};
+}
+function stats(p){
+  let grow = 1, inc = 1, val = 1;
+  p.genes.forEach(g=>{
+    const e = GENE_POOL[g.k];
+    grow *= 1 + (e.grow || 0);
+    inc  *= 1 + (e.inc  || 0);
+    val  *= 1 + (e.val  || 0);
+  });
+  grow = Math.max(0.15, grow);
+  const base = INCOME[p.rar];
+  return {
+    need: Math.max(2, Math.round(TIME[p.rar] * grow)),
+    income: Math.round(base * inc),
+    value: Math.round(base * inc * val * 2)
+  };
+}
+function recalc(p){
+  const st = stats(p);
+  p.need = st.need;
+  if(p.t > p.need) p.t = p.need;
+}
+
+/* ---------- создание растений ---------- */
+function genName(){
+  const used = new Set(S.discovered.map(d=>d.name));
+  for(let i=0;i<200;i++){
+    const n = ADJ[rnd(ADJ.length)] + ' ' + NOUN[rnd(NOUN.length)];
+    if(!used.has(n)) return n;
+  }
+  return 'Вид ' + (S.discovered.length + 1);
+}
+function species(rar){
+  const same = S.discovered.filter(d=>d.rar === rar);
+  if(same.length && Math.random() < 0.5) return same[rnd(same.length)];
+  const d = {name:genName(), emoji:EMOJI[(rar-1) % EMOJI.length], rar};
+  S.discovered.push(d);
+  return d;
+}
+function makePlant(rar, genes){
+  genes = (genes || []).slice(0, rar);
+  const sp = species(rar);
+  const p = {id:uid(), rar, name:sp.name, emoji:sp.emoji, t:0, need:TIME[rar], genes};
+  recalc(p);
+  return p;
+}
+function plants(){
+  const out = [];
+  S.plotsData.forEach((p,i)=>{ if(p) out.push({i, p}); });
+  return out;
+}
+
+/* ---------- сохранение ---------- */
+function newGame(){
+  S = {coins:120, plots:3, discovered:[], genes:[], seeds:{1:2,2:0,3:0}, plotsData:new Array(MAX_PLOTS).fill(null), nextId:1};
+}
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(!d || !d.plotsData) return false;
+    S = d;
+    while(S.plotsData.length < MAX_PLOTS) S.plotsData.push(null);
+    S.plotsData = S.plotsData.slice(0, MAX_PLOTS);
+    if(!S.seeds) S.seeds = {1:0,2:0,3:0};
+    if(!S.discovered) S.discovered = [];
+    if(!S.genes) S.genes = [];
+    if(!S.nextId) S.nextId = 1;
+    if(!S.plots) S.plots = 3;
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- уведомления и модалки ---------- */
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('on'), 1800);
+}
+function modal(html){ $('#modalBox').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal(){ $('#modal').classList.add('hidden'); $('#modalBox').innerHTML = ''; }
+
+/* ---------- вкладки ---------- */
+function switchTab(id){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab === id));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  const el = $('#tab-' + id);
+  if(el) el.classList.add('on');
+}
+
+/* ---------- рендер: шапка ---------- */
+function renderTop(){
+  $('#coins').textContent = '🪙 ' + fmt(S.coins);
+  $('#plotsCount').textContent = '🌿 ' + S.plots + '/' + MAX_PLOTS;
+  $('#discCount').textContent = '📖 ' + S.discovered.length;
+}
+
+/* ---------- рендер: сад ---------- */
+function renderGarden(){
+  let h = '';
+  for(let i=0;i<MAX_PLOTS;i++){
+    const p = S.plotsData[i];
+    if(i >= S.plots){
+      h += `<div class="bed locked"><div class="emoji">🔒</div><div class="muted">Грядка ${i+1}</div></div>`;
+      continue;
+    }
+    if(!p){
+      h += `<div class="bed empty"><div class="emoji">🟫</div><div class="muted">Пусто</div>
+        <button class="btn-s btn-p" data-act="plant" data-plot="${i}">Посадить</button></div>`;
+      continue;
+    }
+    const st = stats(p);
+    const rdy = p.t >= p.need;
+    const pct = Math.min(100, Math.floor(p.t / p.need * 100));
+    h += `<div class="bed" data-bed="${i}" style="--rc:${RAR[p.rar-1].c}">
+      <div class="bedTop"><span class="emoji">${p.emoji}</span><span class="rar">${RAR[p.rar-1].n}</span></div>
+      <div class="bname">${p.name}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="muted" data-timer="${i}">${rdy ? 'Созрело' : '⏱ ' + Math.ceil(p.need - p.t) + ' с'} · 🪙 ${fmt(st.income)}</div>
+      <div class="bedBtns">
+        ${rdy ? `<button class="btn-s btn-p" data-act="harvest" data-plot="${i}">Собрать</button>
+                 <button class="btn-s btn-g" data-act="cross" data-plot="${i}">🧬</button>` : ''}
+        <button class="btn-s" data-act="info" data-plot="${i}">${p.genes.length}/${p.rar} 🧬</button>
+      </div>
+    </div>`;
+  }
+  $('#plots').innerHTML = h;
+
+  const cost = plotCost(S.plots);
+  let head = `<span>Грядки: <b>${S.plots}/${MAX_PLOTS}</b></span>`;
+  if(S.plots < MAX_PLOTS) head += `<button class="btn-s btn-g" data-act="expand" ${S.coins < cost ? 'disabled' : ''}>Расширить · 🪙 ${fmt(cost)}</button>`;
+  else head += `<span class="hint">Все грядки открыты</span>`;
+  head += `<button class="btn-s" data-act="collect">Собрать всё</button>`;
+  $('#gardenHead').innerHTML = head;
+}
+
+/* ---------- рендер: магазин ---------- */
+function renderShop(){
+  let h = '';
+  SEEDS.forEach(s=>{
+    const have = S.seeds[s.id] || 0;
+    h += `<div class="row" style="--rc:${RAR[s.rar-1].c}">
+      <div class="emoji sm">${EMOJI[(s.rar-1) % EMOJI.length]}</div>
+      <div class="grow">
+        <div class="bname">${s.n}</div>
+        <div class="muted">${RAR[s.rar-1].n} · слотов: ${s.rar} · ⏱ ${TIME[s.rar]} с · 🪙 ${INCOME[s.rar]}</div>
+      </div>
+      <div class="muted">в сумке: ${have}</div>
+      <button class="btn-s btn-g" data-act="buyseed" data-id="${s.id}" ${S.coins < s.cost ? 'disabled' : ''}>🪙 ${s.cost}</button>
+    </div>`;
+  });
+  $('#shopSeeds').innerHTML = h;
+
+  $('#shopGenes').innerHTML = GRAR.map((g,i)=>{
+    const pool = GENE_POOL.filter(x=>x.r === i).map(x=>x.i + ' ' + x.n).join(' · ');
+    return `<div class="row" style="--rc:${g.c}">
+      <div class="grow">
+        <div class="bname">${g.n} ген</div>
+        <div class="muted">${pool}</div>
+      </div>
+      <button class="btn-s btn-g" data-act="buygene" data-tier="${i}" ${S.coins < GENE_PRICE[i] ? 'disabled' : ''}>🪙 ${GENE_PRICE[i]}</button>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- рендер: гены ---------- */
+function renderGenes(){
+  let h = '<h2>🎒 Гены в сумке</h2>';
+  if(!S.genes.length) h += '<div class="stat">Генов нет — купи в магазине или скрещивай растения.</div>';
+  else h += '<div class="list">' + S.genes.map(g=>{
+    const e = GENE_POOL[g.k];
+    return `<div class="row" style="--rc:${GRAR[e.r].c}">
+      <div class="emoji sm">${e.i}</div>
+      <div class="grow"><div class="bname">${e.n} <span class="muted">· ${GRAR[e.r].n}</span></div>
+        <div class="muted">${e.p}</div></div>
+      <button class="btn-s btn-p" data-act="usegene" data-u="${g.u}">Вставить</button>
+      <button class="btn-s btn-d" data-act="sellgene" data-u="${g.u}">🪙 ${geneSell(e.r)}</button>
+    </div>`;
+  }).join('') + '</div>';
+
+  h += '<h2>🌿 Растения и слоты</h2>';
+  const list = plants();
+  if(!list.length) h += '<div class="stat">В саду пока нет растений.</div>';
+  else h += list.map(({i,p})=>{
+    const st = stats(p);
+    return `<div class="row" style="--rc:${RAR[p.rar-1].c}">
+      <div class="emoji sm">${p.emoji}</div>
+      <div class="grow">
+        <div class="bname">${p.name}</div>
+        <div class="muted">${RAR[p.rar-1].n} · слоты ${p.genes.length}/${p.rar} · рост ${fmtTime(st.need)} · 🪙 ${fmt(st.income)}</div>
+        <div class="chips">${p.genes.map((g,gi)=>{
+          const e = GENE_POOL[g.k];
+          return `<button class="chip" data-act="rmgene" data-plot="${i}" data-idx="${gi}" style="--rc:${GRAR[e.r].c}">${e.i} ${e.n} ✕</button>`;
+        }).join('') || '<span class="muted">слоты пусты</span>'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  $('#genesBox').innerHTML = h;
+}
+
+/* ---------- рендер: меню ---------- */
+function renderMenu(){
+  $('#menuBox').innerHTML = `
+    <div class="card">
+      <h2>📊 Статистика</h2>
+      <div class="stat">Монеты: <b>🪙 ${fmt(S.coins)}</b></div>
+      <div class="stat">Грядки: <b>${S.plots}/${MAX_PLOTS}</b></div>
+      <div class="stat">Открыто видов: <b>${S.discovered.length}</b></div>
+      <div class="stat">Растений в саду: <b>${plants().length}</b></div>
+      <div class="stat">Генов в сумке: <b>${S.genes.length}</b></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>❓ Как играть</h2>
+      <div class="stat">1. Во вкладке <b>Магазин</b> купи семена.</div>
+      <div class="stat">2. В <b>Саду</b> посади их на пустую грядку и дождись созревания.</div>
+      <div class="stat">3. Нажми <b>Собрать</b>, чтобы получить монеты.</div>
+      <div class="stat">4. Кнопка <b>🧬</b> на созревшем растении скрещивает его с другим — так выводятся новые виды.</div>
+      <div class="stat">5. Во вкладке <b>Гены</b> вставляй гены в слоты растений: они ускоряют рост и повышают доход.</div>
+      <div class="stat">Чем выше редкость растения, тем больше у него слотов под гены (от 1 до 10).</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>⚙️ Управление</h2>
+      <div class="bedBtns">
+        <button class="btn-p" data-act="save">💾 Сохранить</button>
+        <button class="btn-d" data-act="reset">🗑 Начать заново</button>
+      </div>
+    </div>`;
+}
+
+/* ---------- общий рендер ---------- */
+function render(){
+  renderTop(); renderGarden(); renderShop(); renderGenes(); renderMenu();
+  save();
+}
+
+/* ---------- действия ---------- */
+function buySeed(id){
+  const s = SEEDS.find(x=>x.id === id);
+  if(!s || S.coins < s.cost) return;
+  S.coins -= s.cost; S.seeds[id] = (S.seeds[id] || 0) + 1;
+  toast('Куплено: ' + s.n); render();
+}
+function buyGene(tier){
+  if(S.coins < GENE_PRICE[tier]) return;
+  S.coins -= GENE_PRICE[tier];
+  const g = makeGene(tier);
+  S.genes.push(g);
+  toast('Получен ген: ' + GENE_POOL[g.k].i + ' ' + GENE_POOL[g.k].n);
+  render();
+}
+function expand(){
+  const cost = plotCost(S.plots);
+  if(S.plots >= MAX_PLOTS || S.coins < cost) return;
+  S.coins -= cost; S.plots++;
+  toast('Открыта грядка ' + S.plots); render();
+}
+function harvest(i){
+  const p = S.plotsData[i];
+  if(!p || p.t < p.need) return 0;
+  const st = stats(p);
+  S.coins += st.income;
+  p.t = 0;
+  return st.income;
+}
+function collectAll(){
+  let sum = 0;
+  S.plotsData.forEach((p,i)=>{ if(p && p.t >= p.need) sum += harvest(i); });
+  if(sum > 0) toast('Собрано 🪙 ' + fmt(sum)); else toast('Пока нечего собирать');
+  render();
+}
+
+/* ---------- посадка ---------- */
+function openPlantPicker(i){
+  let h = `<h2>🪴 Что посадить?</h2><div class="list">`;
+  let any = false;
+  SEEDS.forEach(s=>{
+    const have = S.seeds[s.id] || 0;
+    if(!have) return;
+    any = true;
+    h += `<div class="row" style="--rc:${RAR[s.rar-1].c}">
+      <div class="emoji sm">${EMOJI[(s.rar-1) % EMOJI.length]}</div>
+      <div class="grow"><div class="bname">${s.n}</div>
+        <div class="muted">${RAR[s.rar-1].n} · слотов: ${s.rar} · ⏱ ${TIME[s.rar]} с</div></div>
+      <button class="btn-s btn-p" data-act="doplant" data-id="${s.id}" data-plot="${i}">Посадить (${have})</button>
+    </div>`;
+  });
+  if(!any) h += '<div class="stat">Семян нет. Купи их в магазине.</div>';
+  h += `</div><div class="bedBtns" style="margin-top:12px"><button data-act="closemodal">Закрыть</button></div>`;
+  modal(h);
+}
+function doPlant(i, seedId){
+  const s = SEEDS.find(x=>x.id === seedId);
+  if(!s || (S.seeds[seedId] || 0) < 1 || S.plotsData[i]) return;
+  S.seeds[seedId]--;
+  S.plotsData[i] = makePlant(s.rar, []);
+  closeModal(); render();
+  toast('Посажено: ' + S.plotsData[i].name);
+}
+
+/* ---------- скрещивание ---------- */
+function openCrossPicker(i){
+  const a = S.plotsData[i];
+  if(!a || a.t < a.need) return;
+  const others = plants().filter(x=>x.i !== i && x.p.t >= x.p.need);
+  let h = `<h2>🧬 Скрестить «${a.name}» с…</h2>`;
+  if(!others.length){
+    h += `<div class="stat">Нужно второе созревшее растение. Подожди, пока созреет ещё одно.</div>`;
+  } else {
+    h += '<div class="list">' + others.map(({i:j,p})=>`
+      <div class="row" style="--rc:${RAR[p.rar-1].c}">
+        <div class="emoji sm">${p.emoji}</div>
+        <div class="grow"><div class="bname">${p.name}</div>
+          <div class="muted">${RAR[p.rar-1].n} · слотов: ${p.rar}</div></div>
+        <button class="btn-s btn-g" data-act="docross" data-a="${i}" data-b="${j}">Скрестить</button>
+      </div>`).join('') + '</div>';
+  }
+  h += `<div class="bedBtns" style="margin-top:12px"><button data-act="closemodal">Закрыть</button></div>`;
+  modal(h);
+}
+function doCross(ia, ib){
+  const a = S.plotsData[ia], b = S.plotsData[ib];
+  if(!a || !b || a.t < a.need || b.t < b.need) return;
+  const avg = (a.rar + b.rar) / 2;
+  let nr = Math.floor(avg);
+  if(Math.random() < 0.5) nr++;
+  if(Math.random() < 0.1 + 0.03 * Math.max(a.rar, b.rar)) nr++;
+  nr = Math.max(1, Math.min(10, nr));
+
+  const genes = [];
+  [...a.genes, ...b.genes].forEach(g=>{
+    if(genes.length < nr && Math.random() < 0.55) genes.push({u:uid(), k:g.k, r:g.r});
+  });
+  if(genes.length < nr && Math.random() < 0.4 + 0.08 * nr){
+    const tier = Math.min(4, rnd(Math.floor(nr / 2) + 1));
+    genes.push(makeGene(tier));
+  }
+
+  const child = makePlant(nr, genes);
+  S.plotsData[ia] = child;
+  S.plotsData[ib] = null;
+  closeModal(); render();
+  toast('Новый вид: ' + child.name + ' (' + RAR[nr-1].n + ')');
+}
+
+/* ---------- гены ---------- */
+function openGenePicker(u){
+  const g = S.genes.find(x=>x.u === u);
+  if(!g) return;
+  const e = GENE_POOL[g.k];
+  const cands = plants().filter(x=>x.p.genes.length < x.p.rar);
+  let h = `<h2>${e.i} ${e.n} → в какое растение?</h2><div class="stat">${e.p}</div>`;
+  if(!cands.length) h += '<div class="stat">Нет растений со свободными слотами. Посади или скрести что-нибудь.</div>';
+  else h += '<div class="list">' + cands.map(({i,p})=>`
+    <div class="row" style="--rc:${RAR[p.rar-1].c}">
+      <div class="emoji sm">${p.emoji}</div>
+      <div class="grow"><div class="bname">${p.name}</div>
+        <div class="muted">${RAR[p.rar-1].n} · слоты ${p.genes.length}/${p.rar}</div></div>
+      <button class="btn-s btn-p" data-act="dogengene" data-u="${u}" data-plot="${i}">Вставить</button>
+    </div>`).join('') + '</div>';
+  h += `<div class="bedBtns" style="margin-top:12px"><button data-act="closemodal">Закрыть</button></div>`;
+  modal(h);
+}
+function doInsertGene(u, i){
+  const idx = S.genes.findIndex(x=>x.u === u);
+  const p = S.plotsData[i];
+  if(idx < 0 || !p || p.genes.length >= p.rar) return;
+  const g = S.genes.splice(idx, 1)[0];
+  p.genes.push(g);
+  recalc(p);
+  closeModal(); render();
+  toast('Ген вставлен: ' + GENE_POOL[g.k].n);
+}
+function removeGene(i, gi){
+  const p = S.plotsData[i];
+  if(!p || !p.genes[gi]) return;
+  const g = p.genes.splice(gi, 1)[0];
+  S.genes.push(g);
+  recalc(p);
+  closeModal();
+  render();
+  toast('Ген снят и возвращён в сумку');
+}
+function sellGene(u){
+  const idx = S.genes.findIndex(x=>x.u === u);
+  if(idx < 0) return;
+  const g = S.genes.splice(idx, 1)[0];
+  S.coins += geneSell(GENE_POOL[g.k].r);
+  render();
+  toast('Ген продан');
+}
+
+/* ---------- информация о растении ---------- */
+function openInfo(i){
+  const p = S.plotsData[i];
+  if(!p) return;
+  const st = stats(p);
+  let h = `<h2>${p.emoji} ${p.name}</h2>
+    <div class="stat">Редкость: <b style="color:${RAR[p.rar-1].c}">${RAR[p.rar-1].n}</b></div>
+    <div class="stat">Слоты под гены: <b>${p.genes.length}/${p.rar}</b></div>
+    <div class="stat">Время роста: <b>${fmtTime(st.need)}</b></div>
+    <div class="stat">Доход: <b>🪙 ${fmt(st.income)}</b></div>
+    <div class="stat">Цена продажи: <b>🪙 ${fmt(st.value)}</b></div>`;
+  if(p.genes.length){
+    h += '<div class="chips">' + p.genes.map((g,gi)=>{
+      const e = GENE_POOL[g.k];
+      return `<button class="chip" data-act="rmgene" data-plot="${i}" data-idx="${gi}" style="--rc:${GRAR[e.r].c}">${e.i} ${e.n} ✕</button>`;
+    }).join('') + '</div>';
+  }
+  h += `<div class="bedBtns" style="margin-top:12px">
+      <button class="btn-d" data-act="sellplant" data-plot="${i}">Продать за 🪙 ${fmt(st.value)}</button>
+      <button data-act="closemodal">Закрыть</button></div>`;
+  modal(h);
+}
+function sellPlant(i){
+  const p = S.plotsData[i];
+  if(!p) return;
+  S.coins += stats(p).value;
+  S.plotsData[i] = null;
+  closeModal(); render();
+  toast('Растение продано');
+}
+
+/* ---------- игровой цикл ---------- */
+let last = Date.now();
+function tick(){
+  const now = Date.now();
+  const dt = Math.min(2, (now - last) / 1000);
+  last = now;
+  let changed = false;
+  S.plotsData.forEach((p,i)=>{
+    if(!p || p.t >= p.need) return;
+    p.t = Math.min(p.need, p.t + dt);
+    changed = true;
+    const bed = document.querySelector(`.bed[data-bed="${i}"]`);
+    if(bed){
+      const bar = bed.querySelector('.bar i');
+      if(bar) bar.style.width = Math.floor(p.t / p.need * 100) + '%';
+      const tm = bed.querySelector('[data-timer]');
+      if(p.t >= p.need){
+        render();
+      } else if(tm){
+        tm.textContent = '⏱ ' + Math.ceil(p.need - p.t) + ' с · 🪙 ' + fmt(stats(p).income);
+      }
+    }
+  });
+  if(changed) save();
+}
+
+/* ---------- события ---------- */
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('[data-act]');
+  if(btn){
+    const a = btn.dataset.act;
+    const plot = btn.dataset.plot !== undefined ? +btn.dataset.plot : -1;
+    switch(a){
+      case 'plant': openPlantPicker(plot); break;
+      case 'doplant': doPlant(plot, +btn.dataset.id); break;
+      case 'harvest': {
+        const got = harvest(plot);
+        if(got){ toast('Собрано 🪙 ' + fmt(got)); render(); }
+        break;
+      }
+      case 'collect': collectAll(); break;
+      case 'expand': expand(); break;
+      case 'info': openInfo(plot); break;
+      case 'cross': openCrossPicker(plot); break;
+      case 'docross': doCross(+btn.dataset.a, +btn.dataset.b); break;
+      case 'sellplant': sellPlant(plot); break;
+      case 'buyseed': buySeed(+btn.dataset.id); break;
+      case 'buygene': buyGene(+btn.dataset.tier); break;
+      case 'usegene': openGenePicker(+btn.dataset.u); break;
+      case 'dogengene': doInsertGene(+btn.dataset.u, plot); break;
+      case 'rmgene': removeGene(plot, +btn.dataset.idx); break;
+      case 'sellgene': sellGene(+btn.dataset.u); break;
+      case 'save': save(); toast('Сохранено'); break;
+      case 'reset':
+        if(confirm('Начать игру заново? Весь прогресс будет потерян.')){
+          newGame(); render(); switchTab('garden'); toast('Новая игра');
+        }
+        break;
+      case 'closemodal': closeModal(); break;
+      case 'tab': switchTab(btn.dataset.tab); break;
+    }
+    return;
+  }
+  if(e.target.id === 'modal') closeModal();
+});
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.addEventListener('click', ()=> switchTab(b.dataset.tab));
+});
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeModal(); });
+
+/* ---------- старт ---------- */
+if(!load()) newGame();
+render();
+setInterval(tick, 250);
+setInterval(save, 5000);
+window.addEventListener('beforeunload', save);
+</script>
+</body>
+</html>
